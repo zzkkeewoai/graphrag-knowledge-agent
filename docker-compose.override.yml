@@ -1,0 +1,13 @@
+# 本地环境适配（不影响原 compose 的镜像/端口约定）
+# 1) etcd：bitnami 镜像会从环境变量注入 listen/advertise URL，和原命令的
+#    --listen-client-urls / --advertise-client-urls 冲突，这里去掉这两个 flag。
+# 2) minio：bitnami 镜像默认以 uid 1001 运行，Windows bind mount 无法写入；
+#    这里用 root 运行，保持原来的 data 目录。
+services:
+  etcd:
+    environment:
+      - ETCD_DATA_DIR=/etcd_data
+    command: etcd
+  minio:
+    user: root
+    command: minio server /minio_data
